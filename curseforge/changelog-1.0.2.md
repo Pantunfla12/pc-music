@@ -1,0 +1,1 @@
+- Pressing the open-player key (U by default) again closes the player and its settings screens.

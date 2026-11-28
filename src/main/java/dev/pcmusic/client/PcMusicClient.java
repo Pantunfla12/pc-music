@@ -65,6 +65,7 @@ public final class PcMusicClient {
         modBus.addListener(PcMusicClient::onRegisterGuiLayers);
         NeoForge.EVENT_BUS.addListener(PcMusicClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(PcMusicClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(PcMusicClient::onScreenKey);
         NeoForge.EVENT_BUS.addListener(PcMusicClient::onSelectMusic);
     }
 
@@ -152,6 +153,24 @@ public final class PcMusicClient {
 
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(CARD_LAYER, (graphics, deltaTracker) -> NowPlayingCard.renderHud(graphics, MONITOR));
+    }
+
+/**
+     * Pressing the same key that opened the mod's screen closes it again (and any of the mod's
+     * screens opened from it), unless the player is typing in a text field.
+     */
+    private static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
+        net.minecraft.client.gui.screens.Screen screen = event.getScreen();
+        boolean ours = screen instanceof MediaPlayerScreen
+                || screen instanceof PcMusicSettingsScreen
+                || screen instanceof CardPositionScreen;
+        if (!ours || !OPEN_PLAYER.matches(event.getKeyEvent())
+                || screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox) {
+            return;
+        }
+        screen.onClose();
+        Minecraft.getInstance().gui.setScreen(null);
+        event.setCanceled(true);
     }
 
     private static void onScreenRender(ScreenEvent.Render.Post event) {

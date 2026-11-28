@@ -1,0 +1,1 @@
+- Shares the position of the now-playing card with other mods so their HUDs can avoid overlapping it (used by Trade Lens).

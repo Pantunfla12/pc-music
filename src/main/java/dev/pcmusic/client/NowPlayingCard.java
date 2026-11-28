@@ -89,10 +89,14 @@ public final class NowPlayingCard {
 
         float eased = animate(wanted);
         if (eased <= 0f) {
+            PcMusicHud.clear();
             return;
         }
         PcMusicConfig.Position position = PcMusicConfig.POSITION.get();
-        draw(graphics, minecraft, snapshot, position.x(), position.y(), eased, true);
+        Bounds drawn = draw(graphics, minecraft, snapshot, position.x(), position.y(), eased, true);
+        // Publish where the card ends up (not the sliding position) so other HUDs can make room.
+        Bounds settled = bounds(graphics, minecraft, snapshot, position.x(), position.y());
+        PcMusicHud.publish(settled.left(), drawn.top(), settled.width(), settled.height());
     }
 
     private static boolean pinnedAllows(Minecraft minecraft, Screen screen, MediaSnapshot snapshot) {
